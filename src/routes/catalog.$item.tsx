@@ -1,7 +1,7 @@
 import * as React from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { ChevronLeft } from "lucide-react";
+import { ChevronLeft, Paperclip, X } from "lucide-react";
 import { formatArea, formatBoxQty } from "@/lib/stock-format";
 import { AppShell } from "@/components/AppShell";
 import { Card, CardContent } from "@/components/ui/card";
@@ -15,6 +15,8 @@ import {
 import { Input } from "@/components/ui/input";
 import { Spinner, ErrorState } from "@/components/ui/spinner";
 import { EnquiryListLink } from "@/components/EnquiryListLink";
+import { PoAttachment } from "@/components/po-attachment";
+import { attachMyPo } from "@/api/customerPo";
 import { addToEnquiryList } from "@/lib/enquiry-list";
 import { useAvailability } from "@/api/availability";
 import {
@@ -78,6 +80,14 @@ function ItemDetailPage() {
     null,
   );
   const [error, setError] = React.useState<string | null>(null);
+  // Same two optional fields the enquiry list's send screen asks for: the dealer's own PO number
+  // and a photo/PDF of the PO. Only used by "Send this enquiry now"; an item added to the list is
+  // asked again when the whole list is sent.
+  const [poNumber, setPoNumber] = React.useState("");
+  const [poFile, setPoFile] = React.useState<File | null>(null);
+  const [poFileError, setPoFileError] = React.useState<string | null>(null);
+  const [poAttachError, setPoAttachError] = React.useState<string | null>(null);
+  const poInput = React.useRef<HTMLInputElement>(null);
   const [added, setAdded] = React.useState(false);
   // ISS-2026-00678 -- one qty/added state per excluded-stock row (damage vs
   // insurance_claim can both exist for the same item), keyed by bayType.
@@ -96,8 +106,24 @@ function ItemDetailPage() {
     queryFn: () => getExcludedStock(itemCode),
   });
 
+  function onPickPo(e: React.ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0];
+    e.target.value = "";
+    if (!file) return;
+    if (!["image/jpeg", "image/png", "application/pdf"].includes(file.type)) {
+      setPoFileError("Please choose a JPG, PNG or PDF file.");
+      return;
+    }
+    if (file.size > 10 * 1024 * 1024) {
+      setPoFileError("The file is too large. Please keep it under 10 MB.");
+      return;
+    }
+    setPoFileError(null);
+    setPoFile(file);
+  }
+
   const raiseMutation = useMutation({
-    mutationFn: () => {
+    mutationFn: async () => {
       const combined = readBoxesAndPieces(
         qtyBoxes,
         qtyPieces,
@@ -112,16 +138,32 @@ function ItemDetailPage() {
       const [singleBatch] = Object.entries(batchAlloc)
         .filter(([, v]) => (Number(v) || 0) > 0)
         .map(([bn]) => bn);
-      return raiseInquiry({
+      const inquiry = await raiseInquiry({
         item: itemCode,
         qty: combined.pieces,
         remarks: remarks || undefined,
         enteredBoxes: combined.boxes,
         preferredBatchNo: singleBatch || undefined,
+        customerPo: poNumber.trim() || undefined,
       });
+      // The enquiry exists now. A PO file that then fails to upload must not undo it -- the dealer is
+      // told and can attach it again from the box shown after sending.
+      let attachError: string | null = null;
+      if (poFile) {
+        try {
+          await attachMyPo(inquiry.id, poFile);
+        } catch (err) {
+          attachError =
+            err instanceof ApiError ? err.message : "Could not attach the PO.";
+        }
+      }
+      return { inquiry, attachError };
     },
-    onSuccess: (inquiry) => {
+    onSuccess: ({ inquiry, attachError }) => {
       setRaisedInquiry(inquiry);
+      // The PO number typed above is already the Create order box's PO number.
+      setOrderPo(poNumber.trim());
+      setPoAttachError(attachError);
       setError(null);
       queryClient.invalidateQueries({ queryKey: ["my-inquiries"] });
     },
@@ -599,6 +641,58 @@ function ItemDetailPage() {
                   className="mt-1.5"
                 />
               </label>
+              <label className="block text-sm font-medium text-zinc-700">
+                Your PO number (optional)
+                <Input
+                  value={poNumber}
+                  onChange={(e) => setPoNumber(e.target.value)}
+                  className="mt-1.5"
+                  placeholder="PO-2026-001"
+                />
+              </label>
+              <div className="space-y-1.5">
+                <p className="text-sm font-medium text-zinc-700">
+                  Attach your PO (optional)
+                </p>
+                <input
+                  ref={poInput}
+                  type="file"
+                  accept="image/jpeg,image/png,application/pdf"
+                  className="hidden"
+                  onChange={onPickPo}
+                />
+                {poFile ? (
+                  <p className="flex items-center gap-2 text-sm break-all text-emerald-600">
+                    <Paperclip className="h-4 w-4 shrink-0" />
+                    <span className="min-w-0 flex-1">{poFile.name}</span>
+                    <button
+                      type="button"
+                      aria-label="Remove the PO file"
+                      onClick={() => setPoFile(null)}
+                      className="shrink-0 p-1 text-zinc-400"
+                    >
+                      <X className="h-4 w-4" />
+                    </button>
+                  </p>
+                ) : (
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    className="w-auto"
+                    onClick={() => poInput.current?.click()}
+                  >
+                    <Paperclip className="h-4 w-4" /> Choose a photo or PDF
+                  </Button>
+                )}
+                {poFileError && (
+                  <p className="text-xs text-red-600">{poFileError}</p>
+                )}
+                <p className="text-xs text-zinc-500">
+                  Used when you send this enquiry now. If you add the item to
+                  your enquiry list instead, you'll be asked again when you send
+                  the list.
+                </p>
+              </div>
               {error && <p className="text-sm text-red-600">{error}</p>}
               {added && (
                 <p className="text-sm text-emerald-700">
@@ -833,6 +927,14 @@ function ItemDetailPage() {
                     : "Create an order now, or ask Pacific for a quotation first."}
               </p>
 
+              {poAttachError && (
+                <p className="text-sm text-red-600">
+                  Your enquiry was sent, but the PO file didn't upload:{" "}
+                  {poAttachError} You can attach it again below.
+                </p>
+              )}
+              <PoAttachment inquiry={raisedInquiry.id} />
+
               {/* Client request, 2 Nov 2026 -- once a quotation's been asked for, Pacific is
                   now the one pricing this order; self-service "Create order" no longer applies
                   to this enquiry, so it's hidden instead of staying alongside the quotation
@@ -912,6 +1014,13 @@ function ItemDetailPage() {
                 ordered directly — you can request a quotation below. We'll
                 notify you once it's back in stock.
               </p>
+              {poAttachError && (
+                <p className="text-sm text-red-600">
+                  Your enquiry was sent, but the PO file didn't upload:{" "}
+                  {poAttachError} You can attach it again below.
+                </p>
+              )}
+              <PoAttachment inquiry={raisedInquiry.id} />
               {askForQuotationMutation.isSuccess ? (
                 <p className="text-sm font-medium text-emerald-600">
                   Quotation requested — Pacific will follow up.
