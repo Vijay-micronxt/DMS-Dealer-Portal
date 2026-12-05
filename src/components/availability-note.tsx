@@ -67,8 +67,9 @@ export function AvailabilityNote({
             now (you asked for {formatBoxQty(availability.boxes, piecesPerBox)})
           </p>
           <p className="text-zinc-500">
-            Short by {formatBoxQty(availability.shortfallBoxes, piecesPerBox)}.{" "}
-            {NOT_AVAILABLE_HINT}
+            {NOT_AVAILABLE_HINT} The remaining{" "}
+            {formatBoxQty(availability.shortfallBoxes, piecesPerBox)} will be
+            checked with the factory when you send an inquiry.
           </p>
         </>
       ) : (

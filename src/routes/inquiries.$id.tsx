@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Spinner, ErrorState } from "@/components/ui/spinner";
 import { ClickableThumbnail } from "@/components/ui/image-gallery";
+import { formatBoxQty } from "@/lib/stock-format";
 import { formatDate, todayISO } from "@/lib/utils";
 import { ApiError } from "@/lib/erp-client";
 import { itemLabel } from "@/lib/item-label";
@@ -216,6 +217,16 @@ function EnquiryDetailPage() {
                         <> · Batch {item.preferredBatchNo}</>
                       )}
                     </p>
+                    {!!item.factoryCheckBoxes && (
+                      <p className="text-xs font-medium text-amber-700">
+                        Remaining{" "}
+                        {formatBoxQty(
+                          item.factoryCheckBoxes,
+                          item.piecesPerBox,
+                        )}{" "}
+                        being checked with the factory.
+                      </p>
+                    )}
                   </div>
                   {/* 12 Nov 2026 rebuild: workflow status (shown once, at the top of
                       this enquiry) and per-item stock availability are separate now --
