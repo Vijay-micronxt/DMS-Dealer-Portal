@@ -15,6 +15,7 @@ import { useEnquiryList } from "@/lib/enquiry-list";
 import { usePermissions } from "@/hooks/use-permissions";
 import { Spinner } from "@/components/ui/spinner";
 import { SetCredentialsPrompt } from "@/components/SetCredentialsPrompt";
+import { BrandLogo } from "@/components/brand-logo";
 
 /** Header shortcut to the enquiry list (requested in place of a floating action button) --
  * visible on every screen, not just the catalog pages the full-width EnquiryListLink banner
@@ -83,7 +84,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     <div className="mx-auto flex min-h-screen max-w-xl flex-col bg-zinc-50">
       <header className="sticky top-0 z-10 border-b border-zinc-200 bg-white/90 px-4 py-3 backdrop-blur">
         <div className="flex items-center justify-between">
-          <span className="text-sm font-semibold tracking-tight text-zinc-900">
+          <span className="flex items-center gap-2 text-sm font-semibold tracking-tight text-zinc-900">
+            <BrandLogo />
             Pacific Dealer Portal
           </span>
           <span className="flex items-center gap-2">

@@ -4,6 +4,7 @@ import { useAuth } from "@/lib/auth";
 import { ApiError } from "@/lib/erp-client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { BrandLogo } from "@/components/brand-logo";
 
 type LoginSearch = { redirect?: string | undefined };
 
@@ -100,6 +101,7 @@ function LoginPage() {
     <div className="flex min-h-screen items-center justify-center bg-zinc-50 px-4">
       <div className="w-full max-w-sm">
         <div className="mb-8 text-center">
+          <BrandLogo className="mx-auto mb-3 size-14 rounded-xl" />
           <h1 className="text-xl font-semibold text-zinc-900">
             Pacific Dealer Portal
           </h1>
