@@ -12,6 +12,8 @@ import { ClickableThumbnail } from "@/components/ui/image-gallery";
 import { formatCurrency, formatDate, todayISO } from "@/lib/utils";
 import { ApiError } from "@/lib/erp-client";
 import { acceptQuotation, getMyQuotation } from "@/api/quotations";
+import { PoAttachment } from "@/components/po-attachment";
+import { poIsMissing, useMyPo } from "@/api/customerPo";
 import { usePermissions } from "@/hooks/use-permissions";
 import { NoAccess } from "@/components/NoAccess";
 
@@ -33,6 +35,7 @@ function QuotationDetailPage() {
     enabled: can("view_quotations"),
   });
 
+  const myPo = useMyPo({ quotation: id });
   const [po, setPo] = React.useState("");
   const [dispatchDate, setDispatchDate] = React.useState("");
   const [error, setError] = React.useState<string | null>(null);
@@ -210,6 +213,7 @@ function QuotationDetailPage() {
               <h2 className="text-sm font-semibold text-zinc-900">
                 Accept this quotation to place your order
               </h2>
+              <PoAttachment target={{ quotation: id }} />
               <label className="block text-sm font-medium text-zinc-700">
                 Your PO number
                 <Input
@@ -234,7 +238,7 @@ function QuotationDetailPage() {
                 variant="secondary"
                 onClick={() => acceptMutation.mutate()}
                 loading={acceptMutation.isPending}
-                disabled={!po.trim() || !dispatchDate}
+                disabled={!po.trim() || !dispatchDate || poIsMissing(myPo.data)}
               >
                 Accept &amp; place order
               </Button>

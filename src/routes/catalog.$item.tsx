@@ -151,7 +151,7 @@ function ItemDetailPage() {
       let attachError: string | null = null;
       if (poFile) {
         try {
-          await attachMyPo(inquiry.id, poFile);
+          await attachMyPo({ inquiry: inquiry.id }, poFile);
         } catch (err) {
           attachError =
             err instanceof ApiError ? err.message : "Could not attach the PO.";
@@ -933,7 +933,7 @@ function ItemDetailPage() {
                   {poAttachError} You can attach it again below.
                 </p>
               )}
-              <PoAttachment inquiry={raisedInquiry.id} />
+              <PoAttachment target={{ inquiry: raisedInquiry.id }} />
 
               {/* Client request, 2 Nov 2026 -- once a quotation's been asked for, Pacific is
                   now the one pricing this order; self-service "Create order" no longer applies
@@ -1020,7 +1020,7 @@ function ItemDetailPage() {
                   {poAttachError} You can attach it again below.
                 </p>
               )}
-              <PoAttachment inquiry={raisedInquiry.id} />
+              <PoAttachment target={{ inquiry: raisedInquiry.id }} />
               {askForQuotationMutation.isSuccess ? (
                 <p className="text-sm font-medium text-emerald-600">
                   Quotation requested — Pacific will follow up.
