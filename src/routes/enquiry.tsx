@@ -86,7 +86,7 @@ function EnquiryListPage() {
       let attachError: string | null = null;
       if (poFile) {
         try {
-          await attachMyPo(result.requestGroup, poFile);
+          await attachMyPo({ inquiry: result.requestGroup }, poFile);
         } catch (err) {
           attachError =
             err instanceof ApiError ? err.message : "Could not attach the PO.";
@@ -135,7 +135,7 @@ function EnquiryListPage() {
   const someUnavailable = sentItems.some((i) => i.available === false);
   // The PO attached to the enquiry just sent: reused on the order, and required before it where the
   // site says so (the server enforces that either way).
-  const sentPo = useMyPo(sentGroup);
+  const sentPo = useMyPo(sentGroup ? { inquiry: sentGroup } : null);
   // A role that may not raise orders is offered the quotation request only (server refuses too).
   const { can } = usePermissions();
   const canRaise = can("raise_order");
@@ -275,7 +275,9 @@ function EnquiryListPage() {
                 allOrderable &&
                 !askForQuotationMutation.isSuccess && (
                   <div className="space-y-2 rounded-lg bg-zinc-50 p-3">
-                    {sentGroup && <PoAttachment inquiry={sentGroup} />}
+                    {sentGroup && (
+                      <PoAttachment target={{ inquiry: sentGroup }} />
+                    )}
                     <label className="block text-xs font-medium text-zinc-700">
                       Your PO number
                       <Input

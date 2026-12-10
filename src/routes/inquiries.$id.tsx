@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Spinner, ErrorState } from "@/components/ui/spinner";
 import { ClickableThumbnail } from "@/components/ui/image-gallery";
+import { formatBoxQty } from "@/lib/stock-format";
 import { formatDate, todayISO } from "@/lib/utils";
 import { ApiError } from "@/lib/erp-client";
 import { itemLabel } from "@/lib/item-label";
@@ -56,7 +57,7 @@ function EnquiryDetailPage() {
   const [orderError, setOrderError] = React.useState<string | null>(null);
   // The PO attached to this enquiry is reused on the order; where the site requires one, the
   // button waits for it (the server refuses the order without it either way).
-  const po = useMyPo(id);
+  const po = useMyPo({ inquiry: id });
   // A role that may not raise orders is offered the quotation request only (server refuses too).
   const { can } = usePermissions();
   const canRaise = can("raise_order");
@@ -200,15 +201,17 @@ function EnquiryDetailPage() {
                         : ""}
                       {item.qty} boxes
                       {!item.productId ? " · Custom style" : ""}
-                      {item.enteredUom && item.enteredQty != null && (
-                        <>
-                          {" "}
-                          · entered as{" "}
-                          {item.enteredBoxes != null
-                            ? `${item.enteredBoxes} Box ${item.enteredQty} Pcs`
-                            : `${item.enteredQty} ${item.enteredUom}`}
-                        </>
-                      )}
+                      {(item.enteredQty ?? 0) > 0 &&
+                        item.enteredUom &&
+                        item.enteredUom !== "Box" && (
+                          <>
+                            {" "}
+                            · entered as{" "}
+                            {item.enteredBoxes != null
+                              ? `${item.enteredBoxes} Box ${item.enteredQty} Pcs`
+                              : `${item.enteredQty} ${item.enteredUom}`}
+                          </>
+                        )}
                       {/* ISS-2026-00712, client report 5 Nov 2026 -- the dealer's
                           batch choice wasn't shown anywhere once the enquiry was
                           sent, only on the cart before Send. */}
@@ -216,6 +219,16 @@ function EnquiryDetailPage() {
                         <> · Batch {item.preferredBatchNo}</>
                       )}
                     </p>
+                    {!!item.factoryCheckBoxes && (
+                      <p className="text-xs font-medium text-amber-700">
+                        Remaining{" "}
+                        {formatBoxQty(
+                          item.factoryCheckBoxes,
+                          item.piecesPerBox,
+                        )}{" "}
+                        being checked with the factory.
+                      </p>
+                    )}
                   </div>
                   {/* 12 Nov 2026 rebuild: workflow status (shown once, at the top of
                       this enquiry) and per-item stock availability are separate now --
@@ -285,7 +298,7 @@ function EnquiryDetailPage() {
                       allOrderable &&
                       !quotationAsked && (
                         <div className="space-y-2 rounded-lg bg-zinc-50 p-3">
-                          <PoAttachment inquiry={id} />
+                          <PoAttachment target={{ inquiry: id }} />
                           <label className="block text-xs font-medium text-zinc-700">
                             Your PO number
                             <Input

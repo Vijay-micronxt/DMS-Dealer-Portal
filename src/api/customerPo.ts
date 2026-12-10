@@ -1,7 +1,10 @@
 import { useQuery } from "@tanstack/react-query";
 import { authedCall, authedUpload } from "@/lib/auth";
 
-/** What the portal knows about a PO on an enquiry: whether one is on file, under what name, and
+/** The document a PO is for: an enquiry, or a quotation waiting to be accepted. */
+export type PoTarget = { inquiry: string } | { quotation: string };
+
+/** What the portal knows about a PO: whether one is on file, under what name, and
  * whether this site requires one before an order. Nothing about how the PO was checked is sent to
  * a dealer -- that is for Pacific's staff. */
 export type MyPo = {
@@ -10,27 +13,33 @@ export type MyPo = {
   fileName: string | null;
 };
 
-export function getMyPo(inquiry: string): Promise<MyPo> {
-  return authedCall("dms_erp.sales.dealer_portal_api.get_my_po", {
-    method: "GET",
-    params: { inquiry },
-  });
+export function getMyPo(target: PoTarget): Promise<MyPo> {
+  return authedCall(
+    "quotation" in target
+      ? "dms_erp.sales.dealer_portal_api.get_my_quotation_po"
+      : "dms_erp.sales.dealer_portal_api.get_my_po",
+    { method: "GET", params: target },
+  );
 }
 
-export function attachMyPo(inquiry: string, file: File): Promise<MyPo> {
-  return authedUpload("dms_erp.sales.dealer_portal_api.attach_po", file, {
-    inquiry,
-  });
+export function attachMyPo(target: PoTarget, file: File): Promise<MyPo> {
+  return authedUpload(
+    "quotation" in target
+      ? "dms_erp.sales.dealer_portal_api.attach_quotation_po"
+      : "dms_erp.sales.dealer_portal_api.attach_po",
+    file,
+    target,
+  );
 }
 
-export const myPoKey = (inquiry: string) => ["my-po", inquiry] as const;
+export const myPoKey = (target: PoTarget) => ["my-po", target] as const;
 
-/** The PO state of one enquiry. `enabled` is false until there is an enquiry to ask about. */
-export function useMyPo(inquiry: string | null | undefined) {
+/** Null until there is a document to ask about. */
+export function useMyPo(target: PoTarget | null) {
   return useQuery({
-    queryKey: myPoKey(inquiry ?? ""),
-    queryFn: () => getMyPo(inquiry as string),
-    enabled: !!inquiry,
+    queryKey: ["my-po", target],
+    queryFn: () => getMyPo(target as PoTarget),
+    enabled: !!target,
   });
 }
 

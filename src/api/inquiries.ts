@@ -24,6 +24,8 @@ export function raiseInquiry(params: {
   /** ISS-2026-00712 -- the dealer's own batch choice; omitted/undefined leaves it
    * on Auto (the warehouse decides at dispatch, largest lot first). */
   preferredBatchNo?: string | undefined;
+  /** The dealer's own PO number, if they gave one (optional) -- same as raiseInquiries. */
+  customerPo?: string | undefined;
 }): Promise<Inquiry> {
   return authedCall("dms_erp.sales.dealer_portal_api.raise_inquiry", {
     method: "POST",
@@ -34,6 +36,7 @@ export function raiseInquiry(params: {
       damaged_stock: params.damagedStock,
       entered_boxes: params.enteredBoxes,
       preferred_batch_no: params.preferredBatchNo,
+      customer_po: params.customerPo,
     },
   });
 }

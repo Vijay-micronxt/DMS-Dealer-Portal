@@ -135,6 +135,8 @@ export type InquiryItemRow = {
    * enquired on or quoted, but never turned into an order -- Create order is hidden, and
    * convertToOrder refuses it as the real gate. */
   available?: boolean;
+  /** Boxes beyond what is in stock that Pacific is checking with the factory (0 when none). */
+  factoryCheckBoxes?: number;
 };
 
 /** 12 Nov 2026 rebuild (BRD D.3) -- one Inquiry, genuinely holding every item the dealer

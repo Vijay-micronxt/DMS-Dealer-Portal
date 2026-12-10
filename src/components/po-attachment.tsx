@@ -3,25 +3,25 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Check, Paperclip } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { ApiError } from "@/lib/erp-client";
-import { attachMyPo, myPoKey, useMyPo } from "@/api/customerPo";
+import { attachMyPo, myPoKey, useMyPo, type PoTarget } from "@/api/customerPo";
 
 const MAX_BYTES = 10 * 1024 * 1024;
 const ACCEPT = "image/jpeg,image/png,application/pdf";
 
-/** The dealer's PO for one enquiry: attach it (a photo or PDF), see that it is on file, replace it.
+/** The dealer's PO for one enquiry or quotation: attach it (a photo or PDF), see that it is on file, replace it.
  * That is all a dealer sees -- once it is uploaded there is nothing more to wait for or act on
  * here; what Pacific does with it afterwards is not shown. */
-export function PoAttachment({ inquiry }: { inquiry: string }) {
+export function PoAttachment({ target }: { target: PoTarget }) {
   const queryClient = useQueryClient();
-  const po = useMyPo(inquiry);
+  const po = useMyPo(target);
   const inputRef = React.useRef<HTMLInputElement>(null);
   const [error, setError] = React.useState<string | null>(null);
 
   const upload = useMutation({
-    mutationFn: (file: File) => attachMyPo(inquiry, file),
+    mutationFn: (file: File) => attachMyPo(target, file),
     onSuccess: (state) => {
       setError(null);
-      queryClient.setQueryData(myPoKey(inquiry), state);
+      queryClient.setQueryData(myPoKey(target), state);
     },
     onError: (err) =>
       setError(
