@@ -1,3 +1,4 @@
+import { formatBoxQty } from "@/lib/stock-format";
 import * as React from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useInfiniteQuery, useQuery } from "@tanstack/react-query";
@@ -318,7 +319,8 @@ function ItemCard({
               already on the way, so a 0-in-stock item doesn't read as a dead end. */}
           {!!item.inTransitQty && (
             <p className="text-right text-[11px] text-zinc-500">
-              {item.inTransitQty} Box will be available{" "}
+              {formatBoxQty(item.inTransitQty, item.piecesPerBox)} will be
+              available{" "}
               {arrivalPhrase(
                 daysUntil(item.inTransitEta),
                 item.inTransitEta ?? null,

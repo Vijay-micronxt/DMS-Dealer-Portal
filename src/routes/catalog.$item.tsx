@@ -397,7 +397,8 @@ function ItemDetailPage() {
                 end. Never folded into availableStockQty above. */}
             {!!item.inTransitQty && (
               <p className="text-xs text-zinc-500">
-                {item.inTransitQty} more Box will be available{" "}
+                {formatBoxQty(item.inTransitQty, item.piecesPerBox)} more will
+                be available{" "}
                 {arrivalPhrase(
                   daysUntil(item.inTransitEta),
                   item.inTransitEta ?? null,

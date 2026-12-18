@@ -555,8 +555,9 @@ function EnquiryListPage() {
                     {line.batchMaxBoxes !== undefined &&
                       line.qty > line.batchMaxBoxes && (
                         <p className="text-xs text-red-600">
-                          {line.preferredBatchNo} only has {line.batchMaxBoxes}{" "}
-                          boxes — lower the qty or remove this line.
+                          {line.preferredBatchNo} only has{" "}
+                          {formatBoxQty(line.batchMaxBoxes, line.piecesPerBox)}{" "}
+                          — lower the qty or remove this line.
                         </p>
                       )}
                   </CardContent>
@@ -723,7 +724,8 @@ function AddItem() {
                       here too so a dealer deciding what to add sees it before typing a quantity. */}
                   {!!item.inTransitQty && (
                     <p className="text-xs text-sky-700">
-                      {item.inTransitQty} Box will be available{" "}
+                      {formatBoxQty(item.inTransitQty, item.piecesPerBox)} will
+                      be available{" "}
                       {arrivalPhrase(
                         daysUntil(item.inTransitEta),
                         item.inTransitEta ?? null,

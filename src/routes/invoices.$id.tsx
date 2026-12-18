@@ -1,3 +1,4 @@
+import { formatBoxQty } from "@/lib/stock-format";
 import * as React from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
@@ -129,7 +130,9 @@ function InvoiceDetailPage() {
                       {row.itemName || row.itemCode}
                     </Link>
                     <p className="text-xs text-zinc-500">
-                      {row.qty} {row.uom ?? ""}
+                      {!row.uom || /^box(es)?$/i.test(row.uom)
+                        ? formatBoxQty(row.qty, row.piecesPerBox)
+                        : `${row.qty} ${row.uom}`}
                       {showPrice && ` × ${formatCurrency(row.rate)}`}
                       {row.batchNo ? ` · Batch ${row.batchNo}` : ""}
                     </p>

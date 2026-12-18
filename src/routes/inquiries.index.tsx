@@ -1,3 +1,4 @@
+import { formatBoxQty } from "@/lib/stock-format";
 import * as React from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
@@ -113,7 +114,7 @@ function InquiriesPage() {
                       <p className="text-xs text-zinc-500">
                         {enquiry.number} · {formatDate(enquiry.date)}
                         {enquiry.itemCount === 1
-                          ? ` · ${enquiry.items[0]?.qty} boxes`
+                          ? ` · ${formatBoxQty(enquiry.items[0]?.qty, enquiry.items[0]?.piecesPerBox)}`
                           : ""}
                       </p>
                     </div>

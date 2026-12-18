@@ -1,3 +1,4 @@
+import { formatBoxQty } from "@/lib/stock-format";
 import * as React from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -230,7 +231,7 @@ function OrderDetailPage() {
                       {line.itemName || line.itemCode}
                     </Link>
                     <p className="text-xs text-zinc-500">
-                      {line.qty} boxes
+                      {formatBoxQty(line.qty, line.piecesPerBox)}
                       {/* ISS-2026-00712 -- shown so a dealer who picked a specific
                           batch can see it stuck through to the order. */}
                       {line.preferredBatchNo && (
@@ -242,7 +243,13 @@ function OrderDetailPage() {
                         (line.qtyPending ?? 0) > 0 && (
                           <span className="text-amber-700">
                             {" "}
-                            · {line.qtyInvoiced} invoiced, {line.qtyPending}{" "}
+                            ·{" "}
+                            {formatBoxQty(
+                              line.qtyInvoiced,
+                              line.piecesPerBox,
+                            )}{" "}
+                            invoiced,{" "}
+                            {formatBoxQty(line.qtyPending, line.piecesPerBox)}{" "}
                             pending
                           </span>
                         )}

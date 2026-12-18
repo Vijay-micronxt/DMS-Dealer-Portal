@@ -196,6 +196,7 @@ export type QuotationLine = {
    * the enquiry/catalog screens already do. */
   images: ProductImage[];
   qty: number;
+  piecesPerBox?: number | null;
   /** The rate before any discount. */
   priceListRate: number;
   discountPercentage: number;
@@ -261,6 +262,8 @@ export type InvoiceDetail = Invoice & {
     images: ProductImage[];
     qty: number;
     uom: string | null;
+    /** For showing the quantity as boxes and pieces. */
+    piecesPerBox?: number | null;
     rate: number;
     amount: number;
     /** The batch this line was supplied from, when the invoice records one. */
@@ -290,6 +293,7 @@ export type OrderLine = {
    * every live invoice against this order. Absent on a backend that predates this. */
   qtyInvoiced?: number;
   qtyPending?: number;
+  piecesPerBox?: number | null;
   rate: number;
   /** After any line discount -- what this line actually costs. rate × qty ignores the discount. */
   amount?: number;
