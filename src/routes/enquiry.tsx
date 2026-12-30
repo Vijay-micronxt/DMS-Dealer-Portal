@@ -713,13 +713,17 @@ function AddItem() {
                   </p>
                   {/* Client request, 28 Oct 2026: a dealer using this quick-add won't go back
                       to the catalog page to check price/stock first -- show both right here. */}
-                  <p className="truncate text-xs">
-                    <span className="font-medium text-zinc-900">
-                      {item.price !== null
-                        ? `${formatCurrency(item.price)} / Box`
-                        : "Price on request"}
-                    </span>
-                  </p>
+                  {/* No price key at all means this role may not see prices; null means none
+                      resolved. */}
+                  {item.price !== undefined && (
+                    <p className="truncate text-xs">
+                      <span className="font-medium text-zinc-900">
+                        {item.price !== null
+                          ? `${formatCurrency(item.price)} / Box`
+                          : "Price on request"}
+                      </span>
+                    </p>
+                  )}
                   {/* More stock already on an open purchase order, as days from today -- shown
                       here too so a dealer deciding what to add sees it before typing a quantity. */}
                   {!!item.inTransitQty && (

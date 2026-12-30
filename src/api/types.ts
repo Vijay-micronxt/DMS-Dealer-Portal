@@ -26,8 +26,11 @@ export type CatalogItem = {
    * price before quotation"), but quotation is no longer mandatory to place an order
    * (WhatsApp/portal can both go straight to an order), so the dealer needs a starting
    * number at inquiry time. This dealer's own tier/override rate — null when nothing
-   * resolves (e.g. the price lists are still empty); render "Price on request", never 0. */
-  price: number | null;
+   * resolves (e.g. the price lists are still empty); render "Price on request", never 0.
+   * Absent altogether (not null) when this person's role has "See prices in the portal" unticked
+   * in DMS Sales Settings: render nothing, not "Price on request", which would suggest a price
+   * exists but is unpublished. Test `price !== undefined` before using it. */
+  price?: number | null;
   id: string;
   code: string;
   name: string;

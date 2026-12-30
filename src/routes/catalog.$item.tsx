@@ -370,19 +370,22 @@ function ItemDetailPage() {
                 {item.code}
                 {item.dealerCode ? ` · your code ${item.dealerCode}` : ""}
               </p>
-              <p className="mt-1 text-xl font-semibold text-zinc-900">
-                {item.price !== null ? (
-                  <>
-                    {formatCurrency(item.price)}
-                    <span className="text-sm font-normal text-zinc-500">
-                      {" "}
-                      / Box
-                    </span>
-                  </>
-                ) : (
-                  "Price on request"
-                )}
-              </p>
+              {/* No price key at all means this role may not see prices; null means none resolved. */}
+              {item.price !== undefined && (
+                <p className="mt-1 text-xl font-semibold text-zinc-900">
+                  {item.price !== null ? (
+                    <>
+                      {formatCurrency(item.price)}
+                      <span className="text-sm font-normal text-zinc-500">
+                        {" "}
+                        / Box
+                      </span>
+                    </>
+                  ) : (
+                    "Price on request"
+                  )}
+                </p>
+              )}
             </div>
 
             <div className="flex flex-wrap items-center gap-2">

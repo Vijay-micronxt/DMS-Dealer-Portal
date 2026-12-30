@@ -260,7 +260,7 @@ function ItemCard({
     status: string;
     images: ProductImage[];
     orderable: boolean;
-    price: number | null;
+    price?: number | null;
   };
 }) {
   return (
@@ -299,19 +299,22 @@ function ItemCard({
           )}
         </div>
         <div className="flex shrink-0 flex-col items-end gap-1.5">
-          <p className="text-sm font-semibold text-zinc-900">
-            {item.price !== null ? (
-              <>
-                {formatCurrency(item.price)}
-                <span className="text-xs font-normal text-zinc-500">
-                  {" "}
-                  / Box
-                </span>
-              </>
-            ) : (
-              "Price on request"
-            )}
-          </p>
+          {/* No price key at all means this role may not see prices; null means none resolved. */}
+          {item.price !== undefined && (
+            <p className="text-sm font-semibold text-zinc-900">
+              {item.price !== null ? (
+                <>
+                  {formatCurrency(item.price)}
+                  <span className="text-xs font-normal text-zinc-500">
+                    {" "}
+                    / Box
+                  </span>
+                </>
+              ) : (
+                "Price on request"
+              )}
+            </p>
+          )}
           {/* Stock (in stock / out of stock) is deliberately not shown in the list: whether the
               quantity a dealer wants is available is told to them once they enter it -- on the
               item page and in the enquiry list. */}
