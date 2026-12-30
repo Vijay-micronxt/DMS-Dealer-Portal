@@ -26,8 +26,11 @@ export type CatalogItem = {
    * price before quotation"), but quotation is no longer mandatory to place an order
    * (WhatsApp/portal can both go straight to an order), so the dealer needs a starting
    * number at inquiry time. This dealer's own tier/override rate — null when nothing
-   * resolves (e.g. the price lists are still empty); render "Price on request", never 0. */
-  price: number | null;
+   * resolves (e.g. the price lists are still empty); render "Price on request", never 0.
+   * Absent altogether (not null) when this person's role has "See prices in the portal" unticked
+   * in DMS Sales Settings: render nothing, not "Price on request", which would suggest a price
+   * exists but is unpublished. Test `price !== undefined` before using it. */
+  price?: number | null;
   id: string;
   code: string;
   name: string;
@@ -196,6 +199,7 @@ export type QuotationLine = {
    * the enquiry/catalog screens already do. */
   images: ProductImage[];
   qty: number;
+  piecesPerBox?: number | null;
   /** The rate before any discount. */
   priceListRate: number;
   discountPercentage: number;
@@ -261,6 +265,8 @@ export type InvoiceDetail = Invoice & {
     images: ProductImage[];
     qty: number;
     uom: string | null;
+    /** For showing the quantity as boxes and pieces. */
+    piecesPerBox?: number | null;
     rate: number;
     amount: number;
     /** The batch this line was supplied from, when the invoice records one. */
@@ -290,6 +296,7 @@ export type OrderLine = {
    * every live invoice against this order. Absent on a backend that predates this. */
   qtyInvoiced?: number;
   qtyPending?: number;
+  piecesPerBox?: number | null;
   rate: number;
   /** After any line discount -- what this line actually costs. rate × qty ignores the discount. */
   amount?: number;

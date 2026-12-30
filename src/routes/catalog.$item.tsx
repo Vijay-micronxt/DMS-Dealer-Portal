@@ -370,19 +370,22 @@ function ItemDetailPage() {
                 {item.code}
                 {item.dealerCode ? ` · your code ${item.dealerCode}` : ""}
               </p>
-              <p className="mt-1 text-xl font-semibold text-zinc-900">
-                {item.price !== null ? (
-                  <>
-                    {formatCurrency(item.price)}
-                    <span className="text-sm font-normal text-zinc-500">
-                      {" "}
-                      / Box
-                    </span>
-                  </>
-                ) : (
-                  "Price on request"
-                )}
-              </p>
+              {/* No price key at all means this role may not see prices; null means none resolved. */}
+              {item.price !== undefined && (
+                <p className="mt-1 text-xl font-semibold text-zinc-900">
+                  {item.price !== null ? (
+                    <>
+                      {formatCurrency(item.price)}
+                      <span className="text-sm font-normal text-zinc-500">
+                        {" "}
+                        / Box
+                      </span>
+                    </>
+                  ) : (
+                    "Price on request"
+                  )}
+                </p>
+              )}
             </div>
 
             <div className="flex flex-wrap items-center gap-2">
@@ -397,7 +400,8 @@ function ItemDetailPage() {
                 end. Never folded into availableStockQty above. */}
             {!!item.inTransitQty && (
               <p className="text-xs text-zinc-500">
-                {item.inTransitQty} more Box will be available{" "}
+                {formatBoxQty(item.inTransitQty, item.piecesPerBox)} more will
+                be available{" "}
                 {arrivalPhrase(
                   daysUntil(item.inTransitEta),
                   item.inTransitEta ?? null,

@@ -199,7 +199,7 @@ function EnquiryDetailPage() {
                       {item.productId && item.productId !== itemLabel(item)
                         ? `${item.productId} · `
                         : ""}
-                      {item.qty} boxes
+                      {formatBoxQty(item.qty, item.piecesPerBox)}
                       {!item.productId ? " · Custom style" : ""}
                       {(item.enteredQty ?? 0) > 0 &&
                         item.enteredUom &&

@@ -555,8 +555,9 @@ function EnquiryListPage() {
                     {line.batchMaxBoxes !== undefined &&
                       line.qty > line.batchMaxBoxes && (
                         <p className="text-xs text-red-600">
-                          {line.preferredBatchNo} only has {line.batchMaxBoxes}{" "}
-                          boxes — lower the qty or remove this line.
+                          {line.preferredBatchNo} only has{" "}
+                          {formatBoxQty(line.batchMaxBoxes, line.piecesPerBox)}{" "}
+                          — lower the qty or remove this line.
                         </p>
                       )}
                   </CardContent>
@@ -712,18 +713,23 @@ function AddItem() {
                   </p>
                   {/* Client request, 28 Oct 2026: a dealer using this quick-add won't go back
                       to the catalog page to check price/stock first -- show both right here. */}
-                  <p className="truncate text-xs">
-                    <span className="font-medium text-zinc-900">
-                      {item.price !== null
-                        ? `${formatCurrency(item.price)} / Box`
-                        : "Price on request"}
-                    </span>
-                  </p>
+                  {/* No price key at all means this role may not see prices; null means none
+                      resolved. */}
+                  {item.price !== undefined && (
+                    <p className="truncate text-xs">
+                      <span className="font-medium text-zinc-900">
+                        {item.price !== null
+                          ? `${formatCurrency(item.price)} / Box`
+                          : "Price on request"}
+                      </span>
+                    </p>
+                  )}
                   {/* More stock already on an open purchase order, as days from today -- shown
                       here too so a dealer deciding what to add sees it before typing a quantity. */}
                   {!!item.inTransitQty && (
                     <p className="text-xs text-sky-700">
-                      {item.inTransitQty} Box will be available{" "}
+                      {formatBoxQty(item.inTransitQty, item.piecesPerBox)} will
+                      be available{" "}
                       {arrivalPhrase(
                         daysUntil(item.inTransitEta),
                         item.inTransitEta ?? null,

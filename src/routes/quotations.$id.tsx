@@ -1,3 +1,4 @@
+import { formatBoxQty } from "@/lib/stock-format";
 import * as React from "react";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -141,7 +142,7 @@ function QuotationDetailPage() {
                       {l.itemName || l.itemCode}
                     </Link>
                     <p className="text-xs text-zinc-500">
-                      {l.itemCode} · {l.qty} boxes
+                      {l.itemCode} · {formatBoxQty(l.qty, l.piecesPerBox)}
                       {showPrice && ` × ${formatCurrency(l.rate)}`}
                       {showPrice &&
                         l.discountPercentage > 0 &&
