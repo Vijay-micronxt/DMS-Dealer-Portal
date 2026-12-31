@@ -86,11 +86,14 @@ export function listCatalogDesignAttribute2(): Promise<string[]> {
 
 /** Search by either the dealer's own mapped code or the company item code (BRD C.13.1) --
  * null when the code doesn't resolve into this dealer's catalog. */
-export function resolveCode(code: string): Promise<CatalogItem | null> {
-  return authedCall("dms_erp.sales.dealer_portal_api.resolve_code", {
-    method: "GET",
-    params: { code },
-  });
+export async function resolveCode(code: string): Promise<CatalogItem | null> {
+  const found = await authedCall<CatalogItem | null | undefined>(
+    "dms_erp.sales.dealer_portal_api.resolve_code",
+    { method: "GET", params: { code } },
+  );
+  // A code that matches nothing comes back with no body at all (the server returns None), and React Query
+  // refuses `undefined` as a query result: it logged an error on every search that found no item.
+  return found ?? null;
 }
 
 export function getItem(item: string): Promise<CatalogItem> {

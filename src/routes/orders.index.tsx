@@ -10,6 +10,7 @@ import { listMyOrders } from "@/api/orders";
 import { orderStageLabel } from "@/lib/order-stage";
 import { usePermissions } from "@/hooks/use-permissions";
 import { NoAccess } from "@/components/NoAccess";
+import { HoldBadge } from "@/components/order-hold";
 
 // Client refinement, 27 Oct 2026 — collapsed from the full stage list (which needed
 // horizontal scrolling to see) down to 2 tabs. "Open" isn't a real Sales Order stage;
@@ -95,9 +96,12 @@ function OrdersPage() {
                       {showPrice && <> · {formatCurrency(order.total)}</>}
                     </p>
                   </div>
-                  <Badge tone={toneForStatus(order.stage)}>
-                    {orderStageLabel(order.stage)}
-                  </Badge>
+                  <div className="flex shrink-0 flex-col items-end gap-1">
+                    <Badge tone={toneForStatus(order.stage)}>
+                      {orderStageLabel(order.stage)}
+                    </Badge>
+                    <HoldBadge hold={order.hold} />
+                  </div>
                 </CardContent>
               </Card>
             </Link>

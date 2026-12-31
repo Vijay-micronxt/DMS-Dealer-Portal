@@ -326,6 +326,14 @@ export type OrderStageEvent = {
   note: string | null;
 };
 
+/** The hold the dealer is shown on a confirmed order. Display only: Pacific's real release date is
+ * longer and never sent here. `reminder` turns on when the hold is nearly over. */
+export type OrderHold = {
+  holdUntil: string;
+  daysLeft: number;
+  reminder: boolean;
+};
+
 export type Order = {
   id: string;
   number: string;
@@ -351,6 +359,8 @@ export type Order = {
   invoices?: OrderInvoice[];
   /** Native ERPNext field. Absent on a backend that predates partial invoicing. */
   billingStatus?: "Not Billed" | "Partly Billed" | "Fully Billed" | "Closed";
+  /** Absent on a backend that predates it; null when there is nothing to show. */
+  hold?: OrderHold | null;
 };
 
 export type DealerProfile = {

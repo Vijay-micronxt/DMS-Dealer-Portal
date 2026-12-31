@@ -15,6 +15,7 @@ import { orderStageLabel } from "@/lib/order-stage";
 import { ApiError } from "@/lib/erp-client";
 import { usePermissions } from "@/hooks/use-permissions";
 import { NoAccess } from "@/components/NoAccess";
+import { HoldBanner } from "@/components/order-hold";
 
 export const Route = createFileRoute("/orders/$id")({
   component: OrderDetailPage,
@@ -22,7 +23,12 @@ export const Route = createFileRoute("/orders/$id")({
 
 // Stages where a cancel attempt can never succeed — hide the button rather than
 // let the dealer hit an error that's always the same, every time, for this order.
-const CANCEL_HIDDEN_STAGES = new Set(["Delivered", "Cancelled", "Draft"]);
+const CANCEL_HIDDEN_STAGES = new Set([
+  "Delivered",
+  "Cancelled",
+  "Draft",
+  "Dispatched",
+]);
 
 function OrderDetailPage() {
   const { id } = Route.useParams();
@@ -100,6 +106,8 @@ function OrderDetailPage() {
         >
           <ChevronLeft className="h-4 w-4" /> Back to orders
         </Link>
+
+        <HoldBanner hold={order.hold} />
 
         <Card>
           <CardContent className="space-y-3">
